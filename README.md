@@ -64,6 +64,18 @@ http://localhost:3000
 
 4. Create a room in one tab (Bank), then join from other tabs/devices with room ID or QR link.
 
+## Deploy public on Render
+
+1. Push source code to GitHub.
+2. In Render, choose `New +` -> `Blueprint` and connect your repo.
+3. Render reads `render.yaml` and creates service automatically.
+4. After deploy, open your public URL from Render to play.
+
+Notes:
+- App uses `PORT` from Render automatically.
+- QR join link uses public host from request headers, so it works on Render domain.
+- `game-state.json` on Render free instance is ephemeral (can reset on restart/sleep).
+
 ## Notes on game flow
 
 - All player actions create pending requests.

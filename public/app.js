@@ -229,6 +229,11 @@ function updateVisibility() {
 
   els.playerWaitingSection.classList.toggle("hidden", !(!bank && joined && !started));
   els.playerDashboardSection.classList.toggle("hidden", !(!bank && joined && started));
+
+  if (!bank || !started) {
+    els.fortuneConfigModal.classList.add("hidden");
+    els.chanceConfigModal.classList.add("hidden");
+  }
 }
 
 function renderLobbyPlayers(players) {
@@ -362,12 +367,6 @@ function renderDeckMeta(deckMeta) {
   const chanceRemain = deckMeta?.CHANCE?.remainingCount ?? 0;
   els.fortuneRemaining.textContent = `Còn lại: ${fortuneRemain} thẻ (hết sẽ tự làm mới).`;
   els.chanceRemaining.textContent = `Còn lại: ${chanceRemain} thẻ (hết sẽ tự làm mới).`;
-  els.fortuneOptions.innerHTML = fortuneList
-    .map((item) => `<li>${item.label} (${item.amount >= 0 ? "+" : ""}${formatMoney(item.amount)})</li>`)
-    .join("");
-  els.chanceOptions.innerHTML = chanceList
-    .map((item) => `<li>${item.label} (${item.amount >= 0 ? "+" : ""}${formatMoney(item.amount)})</li>`)
-    .join("");
 }
 
 function renderPlayerDashboard(self) {
