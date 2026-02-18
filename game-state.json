@@ -1,0 +1,220 @@
+{
+  "2GWRMH": {
+    "bankSocketId": "BmteGjYVgEHtF7EbAAAD",
+    "players": {
+      "p_p3wf81vo": {
+        "id": "p_p3wf81vo",
+        "name": "Bank",
+        "balance": 1500,
+        "properties": [],
+        "isBank": true,
+        "inJail": false,
+        "status": "NORMAL"
+      },
+      "p_mjkh4hmi": {
+        "id": "p_mjkh4hmi",
+        "name": "Thảo",
+        "balance": 1500,
+        "properties": [],
+        "isBank": false,
+        "inJail": false,
+        "status": "NORMAL"
+      }
+    },
+    "properties": {},
+    "history": [],
+    "pendingRequests": {},
+    "started": false,
+    "deckConfig": {
+      "FORTUNE": [],
+      "CHANCE": []
+    },
+    "deckRemaining": {
+      "FORTUNE": [],
+      "CHANCE": []
+    }
+  },
+  "FYFGXB": {
+    "bankSocketId": "bRkJ26pnmEtVVQxTAAAL",
+    "players": {
+      "p_ktrrlmsy": {
+        "id": "p_ktrrlmsy",
+        "name": "Quang",
+        "balance": 1700,
+        "properties": [],
+        "isBank": true,
+        "inJail": false,
+        "status": "NORMAL"
+      },
+      "p_8ynjyirn": {
+        "id": "p_8ynjyirn",
+        "name": "Người chơi 1",
+        "balance": 1500,
+        "properties": [],
+        "isBank": false,
+        "inJail": false,
+        "status": "NORMAL"
+      }
+    },
+    "properties": {},
+    "history": [
+      {
+        "id": "h_x7zbge8p",
+        "timestamp": "2026-02-18T16:59:09.241Z",
+        "type": "REWARD",
+        "from": "p_ktrrlmsy",
+        "to": "p_8ynjyirn",
+        "amount": 200
+      },
+      {
+        "id": "h_fyvukrz1",
+        "timestamp": "2026-02-18T16:59:57.316Z",
+        "type": "RENT",
+        "from": "p_8ynjyirn",
+        "to": "p_ktrrlmsy",
+        "amount": 200
+      }
+    ],
+    "pendingRequests": {},
+    "started": false,
+    "deckConfig": {
+      "FORTUNE": [],
+      "CHANCE": []
+    },
+    "deckRemaining": {
+      "FORTUNE": [],
+      "CHANCE": []
+    }
+  },
+  "AMJRQT": {
+    "bankSocketId": "HH1HNwa6ODTXvNaXAAAF",
+    "players": {
+      "p_564eflrj": {
+        "id": "p_564eflrj",
+        "name": "Quang",
+        "balance": 1500,
+        "properties": [],
+        "isBank": true,
+        "inJail": false,
+        "status": "NORMAL"
+      },
+      "p_sfzpod09": {
+        "id": "p_sfzpod09",
+        "name": "Người chơi 1",
+        "balance": 1500,
+        "properties": [],
+        "isBank": false,
+        "inJail": false,
+        "status": "NORMAL"
+      },
+      "p_nw6jfar5": {
+        "id": "p_nw6jfar5",
+        "name": "Người chơi 1",
+        "balance": 1500,
+        "properties": [],
+        "isBank": false,
+        "inJail": false,
+        "status": "NORMAL"
+      }
+    },
+    "properties": {},
+    "history": [],
+    "pendingRequests": {
+      "r_alwtfrrf": {
+        "id": "r_alwtfrrf",
+        "kind": "PASS_START",
+        "requestedBy": "p_sfzpod09",
+        "playerId": "p_sfzpod09",
+        "amount": 200,
+        "createdAt": "2026-02-18T17:29:21.426Z"
+      },
+      "r_yh8y6q5r": {
+        "id": "r_yh8y6q5r",
+        "kind": "PASS_START",
+        "requestedBy": "p_nw6jfar5",
+        "playerId": "p_nw6jfar5",
+        "amount": 200,
+        "createdAt": "2026-02-18T17:29:50.205Z"
+      },
+      "r_v81mju0z": {
+        "id": "r_v81mju0z",
+        "kind": "TRANSACTION",
+        "requestedBy": "p_nw6jfar5",
+        "type": "RENT",
+        "from": "p_nw6jfar5",
+        "to": null,
+        "amount": 1111,
+        "note": "",
+        "createdAt": "2026-02-18T17:29:57.454Z"
+      }
+    },
+    "started": false,
+    "deckConfig": {
+      "FORTUNE": [],
+      "CHANCE": []
+    },
+    "deckRemaining": {
+      "FORTUNE": [],
+      "CHANCE": []
+    }
+  },
+  "V7WJDB": {
+    "bankSocketId": "8-Lm-sm8N9hGRLOQAAAF",
+    "started": true,
+    "players": {
+      "p_nbc580lb": {
+        "id": "p_nbc580lb",
+        "name": "Ngân hàng",
+        "balance": 0,
+        "isBank": true,
+        "status": "NORMAL",
+        "properties": []
+      },
+      "p_iu3b0tyd": {
+        "id": "p_iu3b0tyd",
+        "name": "ds",
+        "balance": 0,
+        "isBank": false,
+        "status": "NORMAL",
+        "properties": []
+      }
+    },
+    "history": [],
+    "deckConfig": {
+      "FORTUNE": [
+        {
+          "id": "f1",
+          "label": "Nhận thưởng 100",
+          "amount": 100
+        },
+        {
+          "id": "f2",
+          "label": "Nộp quỹ 50",
+          "amount": -50
+        }
+      ],
+      "CHANCE": [
+        {
+          "id": "c1",
+          "label": "Thưởng bất ngờ 120",
+          "amount": 120
+        },
+        {
+          "id": "c2",
+          "label": "Đóng phí 80",
+          "amount": -80
+        }
+      ]
+    },
+    "deckRemaining": {
+      "FORTUNE": [
+        "f1",
+        "f2"
+      ],
+      "CHANCE": [
+        "c1",
+        "c2"
+      ]
+    }
+  }
+}

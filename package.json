@@ -1,0 +1,15 @@
+{
+  "name": "monopoly-bank-realtime",
+  "version": "1.0.0",
+  "description": "Multiplayer Monopoly-style bank app with Express and Socket.IO",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  }
+}

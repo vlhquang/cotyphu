@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monopoly Bank</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <h1>Monopoly Bank</h1>
+      <section class="card">
+        <div class="actions">
+          <button id="clearStateBtn" class="danger">Clear sạch trạng thái game</button>
+        </div>
+      </section>
+
+      <section id="roleSection" class="card">
+        <h2>Chọn vai trò</h2>
+        <div class="role-buttons">
+          <button id="pickBankBtn">Ngân hàng</button>
+          <button id="pickPlayerBtn">Người chơi</button>
+        </div>
+      </section>
+
+      <section id="bankConnectSection" class="card hidden">
+        <h2>Ngân hàng - Tạo phòng</h2>
+        <div class="grid one-col">
+          <button id="createRoomBtn">Tạo phòng</button>
+        </div>
+      </section>
+
+      <section id="bankShareSection" class="card hidden">
+        <h2>Thông tin phòng</h2>
+        <p id="bankRoomCode" class="muted"></p>
+        <div id="qrContainer" class="qr-wrap hidden">
+          <p>Mã QR để người chơi quét vào phòng:</p>
+          <a id="joinLink" target="_blank"></a>
+          <img id="qrImage" alt="QR tham gia phòng" />
+        </div>
+      </section>
+
+      <section id="playerConnectSection" class="card hidden">
+        <h2>Người chơi - Vào phòng</h2>
+        <div class="grid">
+          <label>
+            Tên người chơi
+            <input id="playerNameInput" placeholder="Nhập tên người chơi" />
+          </label>
+          <label>
+            Mã phòng
+            <input id="roomInput" placeholder="ABC123" />
+          </label>
+          <button id="joinRoomBtn">Tham gia phòng</button>
+        </div>
+        <p class="muted">Hoặc quét QR do Ngân hàng cung cấp để mở link tham gia.</p>
+      </section>
+
+      <section id="bankLobbySection" class="card hidden">
+        <h2>Phòng chờ Ngân hàng</h2>
+        <p id="lobbyInfo" class="muted"></p>
+        <ul id="lobbyPlayers"></ul>
+        <div class="actions">
+          <button id="startGameBtn">Bắt đầu</button>
+          <button id="resetBtn" class="danger">Đặt lại ván</button>
+        </div>
+      </section>
+
+      <section id="bankDashboardSection" class="card hidden">
+        <h2>Bảng điều khiển Ngân hàng</h2>
+
+        <h3>Người chơi trong phòng</h3>
+        <div id="playerCards" class="player-cards"></div>
+
+        <h3>Phát thưởng</h3>
+        <div class="grid">
+          <select id="rewardTarget"></select>
+          <input id="rewardAmount" type="number" min="1" placeholder="Số tiền" />
+          <button id="rewardOneBtn">Phát thưởng</button>
+        </div>
+
+        <h3>Lucky Wheels của Ngân hàng</h3>
+        <div class="grid">
+          <div class="wheel-box">
+            <div class="wheel-header">
+              <strong>Khí vận</strong>
+              <button id="openFortuneConfigBtn" class="icon-btn" title="Cấu hình Khí vận">⚙</button>
+            </div>
+            <div class="wheel-stage">
+              <div class="wheel-pointer"></div>
+              <div id="fortuneWheel" class="wheel-disc"></div>
+            </div>
+            <div id="fortuneWheelText" class="wheel-text">Sẵn sàng quay Khí vận</div>
+            <p class="muted" id="fortuneRemaining"></p>
+            <button id="drawFortuneBtn">Quay Khí vận</button>
+          </div>
+
+          <div class="wheel-box">
+            <div class="wheel-header">
+              <strong>Cơ hội</strong>
+              <button id="openChanceConfigBtn" class="icon-btn" title="Cấu hình Cơ hội">⚙</button>
+            </div>
+            <div class="wheel-stage">
+              <div class="wheel-pointer"></div>
+              <div id="chanceWheel" class="wheel-disc"></div>
+            </div>
+            <div id="chanceWheelText" class="wheel-text">Sẵn sàng quay Cơ hội</div>
+            <p class="muted" id="chanceRemaining"></p>
+            <button id="drawChanceBtn">Quay Cơ hội</button>
+          </div>
+        </div>
+
+        <h3>Áp dụng kết quả quay</h3>
+        <p id="drawResultLabel" class="muted">Chưa có kết quả quay.</p>
+        <div id="applyDrawPlayers" class="player-cards"></div>
+        <div class="actions">
+          <button id="applyDrawBtn">Áp dụng cho người chơi đã chọn</button>
+        </div>
+      </section>
+
+      <section id="playerWaitingSection" class="card hidden">
+        <h2>Đang chờ Ngân hàng bắt đầu ván</h2>
+        <p class="muted">Khi Ngân hàng nhấn Bắt đầu, giao diện chơi sẽ tự mở.</p>
+      </section>
+
+      <section id="playerDashboardSection" class="card hidden">
+        <h2>Giao diện người chơi</h2>
+
+        <div class="balance-box">
+          <p>Số tiền hiện tại</p>
+          <strong id="myBalance">0</strong>
+        </div>
+
+        <h3>Chuyển tiền cho người chơi khác</h3>
+        <div id="playerTransferCards" class="player-cards"></div>
+        <div id="transferBox" class="grid hidden">
+          <p id="transferTargetLabel" class="muted"></p>
+          <input id="transferAmount" type="number" min="1" placeholder="Nhập số tiền cần chuyển" />
+          <button id="transferBtn">Chuyển tiền</button>
+        </div>
+
+      </section>
+
+      <div id="transferModal" class="modal hidden">
+        <div class="modal-content">
+          <h3>Chuyển tiền</h3>
+          <p id="transferTargetLabel" class="muted"></p>
+          <input id="transferAmount" type="number" min="1" placeholder="Nhập số tiền cần chuyển" />
+          <div class="actions">
+            <button id="transferBtn">Xác nhận</button>
+            <button id="closeTransferModalBtn" class="danger">Đóng</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="fortuneConfigModal" class="modal hidden">
+        <div class="modal-content">
+          <h3>Cấu hình Khí vận</h3>
+          <p class="muted">Mỗi dòng: Nội dung|Số_tiền. Ví dụ: Nộp quỹ|-50</p>
+          <textarea id="fortuneConfig" rows="6"></textarea>
+          <div class="actions">
+            <button id="saveFortuneBtn">Lưu</button>
+            <button id="closeFortuneConfigBtn" class="danger">Đóng</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="chanceConfigModal" class="modal hidden">
+        <div class="modal-content">
+          <h3>Cấu hình Cơ hội</h3>
+          <p class="muted">Mỗi dòng: Nội dung|Số_tiền</p>
+          <textarea id="chanceConfig" rows="6"></textarea>
+          <div class="actions">
+            <button id="saveChanceBtn">Lưu</button>
+            <button id="closeChanceConfigBtn" class="danger">Đóng</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside id="notifStack" class="notif-stack"></aside>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
