@@ -9,7 +9,7 @@
   <body>
     <main class="app">
       <h1>Monopoly Bank</h1>
-      <section class="card">
+      <section id="clearSection" class="card">
         <div class="actions">
           <button id="clearStateBtn" class="danger">Clear sạch trạng thái game</button>
         </div>
@@ -81,41 +81,14 @@
 
         <h3>Lucky Wheels của Ngân hàng</h3>
         <div class="grid">
-          <div class="wheel-box">
-            <div class="wheel-header">
-              <strong>Khí vận</strong>
-              <button id="openFortuneConfigBtn" class="icon-btn" title="Cấu hình Khí vận">⚙</button>
-            </div>
-            <div class="wheel-stage">
-              <div class="wheel-pointer"></div>
-              <div id="fortuneWheel" class="wheel-disc"></div>
-            </div>
-            <div id="fortuneWheelText" class="wheel-text">Sẵn sàng quay Khí vận</div>
-            <p class="muted" id="fortuneRemaining"></p>
-            <button id="drawFortuneBtn">Quay Khí vận</button>
-          </div>
-
-          <div class="wheel-box">
-            <div class="wheel-header">
-              <strong>Cơ hội</strong>
-              <button id="openChanceConfigBtn" class="icon-btn" title="Cấu hình Cơ hội">⚙</button>
-            </div>
-            <div class="wheel-stage">
-              <div class="wheel-pointer"></div>
-              <div id="chanceWheel" class="wheel-disc"></div>
-            </div>
-            <div id="chanceWheelText" class="wheel-text">Sẵn sàng quay Cơ hội</div>
-            <p class="muted" id="chanceRemaining"></p>
-            <button id="drawChanceBtn">Quay Cơ hội</button>
-          </div>
+          <button id="drawFortuneBtn">Mở Khí vận</button>
+          <button id="drawChanceBtn">Mở Cơ hội</button>
+          <button id="openFortuneConfigBtn" class="icon-btn" title="Cấu hình Khí vận">⚙ Khí vận</button>
+          <button id="openChanceConfigBtn" class="icon-btn" title="Cấu hình Cơ hội">⚙ Cơ hội</button>
         </div>
+        <p class="muted" id="fortuneRemaining"></p>
+        <p class="muted" id="chanceRemaining"></p>
 
-        <h3>Áp dụng kết quả quay</h3>
-        <p id="drawResultLabel" class="muted">Chưa có kết quả quay.</p>
-        <div id="applyDrawPlayers" class="player-cards"></div>
-        <div class="actions">
-          <button id="applyDrawBtn">Áp dụng cho người chơi đã chọn</button>
-        </div>
       </section>
 
       <section id="playerWaitingSection" class="card hidden">
@@ -133,12 +106,6 @@
 
         <h3>Chuyển tiền cho người chơi khác</h3>
         <div id="playerTransferCards" class="player-cards"></div>
-        <div id="transferBox" class="grid hidden">
-          <p id="transferTargetLabel" class="muted"></p>
-          <input id="transferAmount" type="number" min="1" placeholder="Nhập số tiền cần chuyển" />
-          <button id="transferBtn">Chuyển tiền</button>
-        </div>
-
       </section>
 
       <div id="transferModal" class="modal hidden">
@@ -149,6 +116,35 @@
           <div class="actions">
             <button id="transferBtn">Xác nhận</button>
             <button id="closeTransferModalBtn" class="danger">Đóng</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="drawModal" class="modal hidden">
+        <div class="modal-content draw-modal-content">
+          <h3 id="drawModalTitle">Vòng quay</h3>
+          <div class="draw-layout">
+            <div>
+              <div class="spin-reel">
+                <div id="spinReelWindow" class="spin-reel-window">
+                  <div id="spinReelTrack" class="spin-reel-track"></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <p class="muted">Danh sách mục có thể quay ra:</p>
+              <ul id="spinEntriesList" class="wheel-options"></ul>
+              <div id="drawApplySection" class="hidden">
+                <p id="drawResultLabel" class="muted">Chưa có kết quả quay.</p>
+                <div id="applyDrawPlayers" class="player-cards"></div>
+                <div class="actions">
+                  <button id="applyDrawBtn">Xác nhận áp dụng</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="closeDrawModalBtn" class="danger">Đóng</button>
           </div>
         </div>
       </div>

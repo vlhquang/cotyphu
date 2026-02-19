@@ -33,7 +33,8 @@
       "FORTUNE": [],
       "CHANCE": []
     },
-    "currentDraw": null
+    "currentDraw": null,
+    "pendingDraw": null
   },
   "FYFGXB": {
     "bankSocketId": "bRkJ26pnmEtVVQxTAAAL",
@@ -86,7 +87,8 @@
       "FORTUNE": [],
       "CHANCE": []
     },
-    "currentDraw": null
+    "currentDraw": null,
+    "pendingDraw": null
   },
   "AMJRQT": {
     "bankSocketId": "HH1HNwa6ODTXvNaXAAAF",
@@ -159,32 +161,27 @@
       "FORTUNE": [],
       "CHANCE": []
     },
-    "currentDraw": null
+    "currentDraw": null,
+    "pendingDraw": null
   },
-  "PVDLPQ": {
-    "bankSocketId": "aO0wgiZUA2ZfmAi8AAAT",
+  "3B6L2H": {
+    "bankSocketId": "gPGrhblUg6OXsGUWAAAR",
     "started": true,
-    "currentDraw": {
-      "deckType": "FORTUNE",
-      "card": {
-        "id": "f1",
-        "label": "Nhận thưởng 100",
-        "amount": 100
-      }
-    },
+    "currentDraw": null,
+    "pendingDraw": null,
     "players": {
-      "p_1b41vnc9": {
-        "id": "p_1b41vnc9",
+      "p_1ik0xue6": {
+        "id": "p_1ik0xue6",
         "name": "Ngân hàng",
-        "balance": 0,
+        "balance": 24,
         "isBank": true,
         "status": "NORMAL",
         "properties": []
       },
-      "p_hl06oopq": {
-        "id": "p_hl06oopq",
+      "p_z3ww9db6": {
+        "id": "p_z3ww9db6",
         "name": "ds",
-        "balance": 50,
+        "balance": 196,
         "isBank": false,
         "status": "NORMAL",
         "properties": []
@@ -192,49 +189,40 @@
     },
     "history": [
       {
-        "id": "h_b1l2yn5b",
-        "timestamp": "2026-02-18T18:37:34.615Z",
+        "id": "h_8wtibqzy",
+        "timestamp": "2026-02-19T01:55:59.686Z",
         "type": "FORTUNE_DRAW",
-        "from": "p_1b41vnc9",
+        "from": "p_1ik0xue6",
         "to": null,
         "amount": 100,
         "note": "Quay ra: Nhận thưởng 100"
       },
       {
-        "id": "h_iwv98o21",
-        "timestamp": "2026-02-18T18:37:42.333Z",
+        "id": "h_6zvflnnu",
+        "timestamp": "2026-02-19T01:56:06.053Z",
         "type": "FORTUNE_APPLY",
-        "from": "p_1b41vnc9",
-        "to": "p_hl06oopq",
+        "from": "p_1ik0xue6",
+        "to": "p_z3ww9db6",
         "amount": 100,
         "note": "Nhận thưởng 100"
       },
       {
-        "id": "h_zfz0af5d",
-        "timestamp": "2026-02-18T18:37:48.533Z",
-        "type": "FORTUNE_DRAW",
-        "from": "p_1b41vnc9",
+        "id": "h_pwr6fl2q",
+        "timestamp": "2026-02-19T01:56:23.602Z",
+        "type": "CHANCE_DRAW",
+        "from": "p_1ik0xue6",
         "to": null,
-        "amount": -50,
-        "note": "Quay ra: Nộp quỹ 50"
+        "amount": 120,
+        "note": "Quay ra: Thưởng bất ngờ 120"
       },
       {
-        "id": "h_sgh9fn70",
-        "timestamp": "2026-02-18T18:37:54.166Z",
-        "type": "FORTUNE_APPLY",
-        "from": "p_1b41vnc9",
-        "to": "p_hl06oopq",
-        "amount": -50,
-        "note": "Nộp quỹ 50"
-      },
-      {
-        "id": "h_ymv3oc7z",
-        "timestamp": "2026-02-18T18:37:57.865Z",
-        "type": "FORTUNE_DRAW",
-        "from": "p_1b41vnc9",
-        "to": null,
-        "amount": 100,
-        "note": "Quay ra: Nhận thưởng 100"
+        "id": "h_bqsuqr2q",
+        "timestamp": "2026-02-19T01:56:30.653Z",
+        "type": "CHANCE_APPLY",
+        "from": "p_1ik0xue6",
+        "to": "p_z3ww9db6",
+        "amount": 120,
+        "note": "Thưởng bất ngờ 120"
       }
     ],
     "deckConfig": {
@@ -268,7 +256,6 @@
         "f2"
       ],
       "CHANCE": [
-        "c1",
         "c2"
       ]
     }

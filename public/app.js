@@ -10,9 +10,11 @@ const state = {
   roomState: null,
   selectedTransferTo: "",
   selectedApplyPlayers: [],
+  activeDrawDeck: "",
+  drawReady: false,
+  spinSession: null,
   spinTimers: {
-    FORTUNE: null,
-    CHANCE: null
+    SPIN: null
   }
 };
 
@@ -20,6 +22,7 @@ const els = {
   roleSection: document.getElementById("roleSection"),
   pickBankBtn: document.getElementById("pickBankBtn"),
   pickPlayerBtn: document.getElementById("pickPlayerBtn"),
+  clearSection: document.getElementById("clearSection"),
   clearStateBtn: document.getElementById("clearStateBtn"),
 
   bankConnectSection: document.getElementById("bankConnectSection"),
@@ -48,6 +51,7 @@ const els = {
   rewardOneBtn: document.getElementById("rewardOneBtn"),
   openFortuneConfigBtn: document.getElementById("openFortuneConfigBtn"),
   openChanceConfigBtn: document.getElementById("openChanceConfigBtn"),
+  drawApplySection: document.getElementById("drawApplySection"),
   drawResultLabel: document.getElementById("drawResultLabel"),
   applyDrawPlayers: document.getElementById("applyDrawPlayers"),
   applyDrawBtn: document.getElementById("applyDrawBtn"),
@@ -69,12 +73,14 @@ const els = {
   transferTargetLabel: document.getElementById("transferTargetLabel"),
   transferAmount: document.getElementById("transferAmount"),
   transferBtn: document.getElementById("transferBtn"),
-  fortuneWheelText: document.getElementById("fortuneWheelText"),
-  fortuneWheel: document.getElementById("fortuneWheel"),
+  drawModal: document.getElementById("drawModal"),
+  drawModalTitle: document.getElementById("drawModalTitle"),
+  spinReelWindow: document.getElementById("spinReelWindow"),
+  spinReelTrack: document.getElementById("spinReelTrack"),
+  spinEntriesList: document.getElementById("spinEntriesList"),
+  closeDrawModalBtn: document.getElementById("closeDrawModalBtn"),
   fortuneRemaining: document.getElementById("fortuneRemaining"),
   drawFortuneBtn: document.getElementById("drawFortuneBtn"),
-  chanceWheelText: document.getElementById("chanceWheelText"),
-  chanceWheel: document.getElementById("chanceWheel"),
   chanceRemaining: document.getElementById("chanceRemaining"),
   drawChanceBtn: document.getElementById("drawChanceBtn"),
 
@@ -127,12 +133,16 @@ function resetInMemoryState() {
   state.roomState = null;
   state.selectedTransferTo = "";
   state.selectedApplyPlayers = [];
+  state.activeDrawDeck = "";
+  state.drawReady = false;
+  state.spinSession = null;
   els.playerNameInput.value = "";
   els.roomInput.value = "";
   if (els.transferAmount) els.transferAmount.value = "";
   if (els.transferModal) els.transferModal.classList.add("hidden");
   if (els.fortuneConfigModal) els.fortuneConfigModal.classList.add("hidden");
   if (els.chanceConfigModal) els.chanceConfigModal.classList.add("hidden");
+  if (els.drawModal) els.drawModal.classList.add("hidden");
   els.qrContainer.classList.add("hidden");
 }
 
@@ -185,32 +195,82 @@ function configTextFromList(list) {
   return (list || []).map((item) => `${item.label}|${item.amount}`).join("\n");
 }
 
+function openDrawModal(deckType) {
+  state.activeDrawDeck = deckType;
+  state.drawReady = false;
+  state.selectedApplyPlayers = [];
+  const roomState = state.roomState;
+  const config = roomState?.deckMeta?.[deckType]?.config || [];
+  const deckLabel = deckType === "FORTUNE" ? "Khí vận" : "Cơ hội";
+  els.drawModalTitle.textContent = `Vòng quay ${deckLabel}`;
+  els.spinEntriesList.innerHTML = config
+    .map((item) => `<li>${item.label} (${item.amount >= 0 ? "+" : ""}${formatMoney(item.amount)})</li>`)
+    .join("");
+  els.spinReelTrack.textContent = "Nhấn Quay";
+  els.spinReelWindow.classList.remove("spinning");
+  els.drawApplySection.classList.add("hidden");
+  els.drawModal.classList.remove("hidden");
+}
+
+function animateReelLabel(text) {
+  els.spinReelTrack.classList.remove("slide-up");
+  void els.spinReelTrack.offsetWidth;
+  els.spinReelTrack.textContent = text;
+  els.spinReelTrack.classList.add("slide-up");
+}
+
+function spinTick() {
+  const s = state.spinSession;
+  if (!s) return;
+
+  s.index = (s.index + 1) % s.labels.length;
+  animateReelLabel(s.labels[s.index]);
+  const elapsed = Date.now() - s.startedAt;
+  const canSlow = s.pendingCard && elapsed >= 1800;
+
+  if (canSlow) {
+    s.delay = Math.min(s.delay + 25, 360);
+    if (s.delay >= 340) {
+      animateReelLabel(s.pendingCard.label);
+      stopSpin();
+      state.drawReady = true;
+      state.spinSession = null;
+      socket.emit("finalize_draw_result", {
+        roomId: state.roomId,
+        playerId: state.playerId
+      });
+      render();
+      return;
+    }
+  }
+
+  clearTimeout(state.spinTimers.SPIN);
+  state.spinTimers.SPIN = setTimeout(spinTick, s.delay);
+}
+
 function startSpin(deckType) {
   const roomState = state.roomState;
   const config = roomState?.deckMeta?.[deckType]?.config || [];
   const labels = config.map((c) => c.label);
   if (!labels.length) return;
 
-  const target = deckType === "FORTUNE" ? els.fortuneWheelText : els.chanceWheelText;
-  const wheel = deckType === "FORTUNE" ? els.fortuneWheel : els.chanceWheel;
-  const current = Number(wheel.dataset.rotation || 0);
-  const next = current + 1200 + Math.floor(Math.random() * 360);
-  wheel.style.transition = "transform 4s cubic-bezier(0.16, 1, 0.3, 1)";
-  wheel.style.transform = `rotate(${next}deg)`;
-  wheel.dataset.rotation = String(next);
-  let i = 0;
-  clearInterval(state.spinTimers[deckType]);
-  state.spinTimers[deckType] = setInterval(() => {
-    target.textContent = `Đang quay: ${labels[i % labels.length]}`;
-    i += 1;
-  }, 120);
+  state.drawReady = false;
+  state.spinSession = {
+    deckType,
+    labels,
+    index: 0,
+    delay: 70,
+    startedAt: Date.now(),
+    pendingCard: null
+  };
+  els.spinReelWindow.classList.add("spinning");
+  spinTick();
 }
 
-function stopSpin(deckType, finalText) {
-  clearInterval(state.spinTimers[deckType]);
-  state.spinTimers[deckType] = null;
-  const target = deckType === "FORTUNE" ? els.fortuneWheelText : els.chanceWheelText;
-  target.textContent = finalText;
+function stopSpin() {
+  clearTimeout(state.spinTimers.SPIN);
+  state.spinTimers.SPIN = null;
+  els.spinReelWindow.classList.remove("spinning");
 }
 
 function updateVisibility() {
@@ -218,6 +278,7 @@ function updateVisibility() {
   const joined = Boolean(state.roomId && state.playerId && getSelf());
   const bank = joined && isBank();
   const started = Boolean(state.roomState?.started);
+  const showClearForBank = state.role === "BANK";
 
   els.roleSection.classList.toggle("hidden", rolePicked);
   els.bankConnectSection.classList.toggle("hidden", !(rolePicked && state.role === "BANK" && !joined));
@@ -229,10 +290,12 @@ function updateVisibility() {
 
   els.playerWaitingSection.classList.toggle("hidden", !(!bank && joined && !started));
   els.playerDashboardSection.classList.toggle("hidden", !(!bank && joined && started));
+  els.clearSection.classList.toggle("hidden", !showClearForBank);
 
   if (!bank || !started) {
     els.fortuneConfigModal.classList.add("hidden");
     els.chanceConfigModal.classList.add("hidden");
+    els.drawModal.classList.add("hidden");
   }
 }
 
@@ -316,11 +379,14 @@ function renderTransferCards(players) {
 }
 
 function renderApplyDraw(players, currentDraw) {
-  if (!currentDraw || !currentDraw.card) {
+  if (!currentDraw || !currentDraw.card || !state.drawReady) {
+    els.drawApplySection.classList.add("hidden");
+    state.selectedApplyPlayers = [];
     els.drawResultLabel.textContent = "Chưa có kết quả quay.";
     els.applyDrawPlayers.innerHTML = "";
     return;
   }
+  els.drawApplySection.classList.remove("hidden");
 
   const deckLabel = currentDraw.deckType === "FORTUNE" ? "Khí vận" : "Cơ hội";
   const card = currentDraw.card;
@@ -412,6 +478,10 @@ els.pickPlayerBtn.addEventListener("click", () => {
 });
 
 els.clearStateBtn.addEventListener("click", () => {
+  if (state.role !== "BANK") {
+    notify("error", "Chỉ Ngân hàng mới có quyền clear trạng thái game.");
+    return;
+  }
   const shouldClear = window.confirm("Xóa sạch trạng thái game trên thiết bị này? Nếu bạn là Ngân hàng, phòng hiện tại cũng sẽ bị xóa.");
   if (!shouldClear) return;
 
@@ -522,16 +592,28 @@ els.transferBtn.addEventListener("click", () => {
     notify("error", "Số tiền không hợp lệ.");
     return;
   }
-  socket.emit("request_transaction", {
-    roomId: state.roomId,
-    playerId: state.playerId,
-    type: "TRANSFER",
-    amount,
-    to: state.selectedTransferTo,
-    note: "Chuyển tiền giữa người chơi"
-  });
-  els.transferAmount.value = "";
-  els.transferModal.classList.add("hidden");
+  els.transferBtn.disabled = true;
+  socket.emit(
+    "request_transaction",
+    {
+      roomId: state.roomId,
+      playerId: state.playerId,
+      type: "TRANSFER",
+      amount,
+      to: state.selectedTransferTo,
+      note: "Chuyển tiền giữa người chơi"
+    },
+    (resp) => {
+      els.transferBtn.disabled = false;
+      if (resp?.ok) {
+        els.transferAmount.value = "";
+        els.transferModal.classList.add("hidden");
+        notify("success", "Chuyển tiền thành công.");
+      } else {
+        notify("error", resp?.message || "Chuyển tiền thất bại.");
+      }
+    }
+  );
 });
 
 els.closeTransferModalBtn.addEventListener("click", () => {
@@ -539,20 +621,22 @@ els.closeTransferModalBtn.addEventListener("click", () => {
 });
 
 els.drawFortuneBtn.addEventListener("click", () => {
-  startSpin("FORTUNE");
-  socket.emit("bank_draw_card", {
-    roomId: state.roomId,
-    playerId: state.playerId,
-    deckType: "FORTUNE"
-  });
+  openDrawModal("FORTUNE");
 });
 
 els.drawChanceBtn.addEventListener("click", () => {
-  startSpin("CHANCE");
+  openDrawModal("CHANCE");
+});
+
+els.spinReelWindow.addEventListener("click", () => {
+  const deckType = state.activeDrawDeck;
+  if (!deckType) return;
+  if (state.spinSession) return;
+  startSpin(deckType);
   socket.emit("bank_draw_card", {
     roomId: state.roomId,
     playerId: state.playerId,
-    deckType: "CHANCE"
+    deckType
   });
 });
 
@@ -567,6 +651,16 @@ els.applyDrawBtn.addEventListener("click", () => {
     targetIds: state.selectedApplyPlayers
   });
   state.selectedApplyPlayers = [];
+  state.drawReady = false;
+  els.drawModal.classList.add("hidden");
+});
+
+els.closeDrawModalBtn.addEventListener("click", () => {
+  state.spinSession = null;
+  state.drawReady = false;
+  stopSpin();
+  els.spinReelTrack.textContent = "Nhấn Quay";
+  els.drawModal.classList.add("hidden");
 });
 
 socket.on("room_created", ({ roomId, playerId, joinLink, qrDataUrl, qrImageUrl, state: roomState }) => {
@@ -602,10 +696,13 @@ socket.on("room_state", (roomState) => {
 });
 
 socket.on("card_drawn", ({ deckType, card, remainingCount }) => {
-  const prefix = deckType === "FORTUNE" ? "Khí vận" : "Cơ hội";
-  const finalText = `${prefix}: ${card.label} (${card.amount >= 0 ? "+" : ""}${formatMoney(card.amount)})`;
-
-  stopSpin(deckType, finalText);
+  if (state.spinSession && state.spinSession.deckType === deckType) {
+    state.spinSession.pendingCard = card;
+  } else {
+    els.spinReelTrack.textContent = card.label;
+    stopSpin();
+    // Ignore early/fallback finalize path to prevent result broadcast before animation completion.
+  }
 
   if (deckType === "FORTUNE") {
     els.fortuneRemaining.textContent = `Còn lại: ${remainingCount} thẻ (hết sẽ tự làm mới).`;
@@ -619,8 +716,9 @@ socket.on("notification", ({ type, message }) => {
 });
 
 socket.on("action_error", ({ message }) => {
-  stopSpin("FORTUNE", "Sẵn sàng quay Khí vận");
-  stopSpin("CHANCE", "Sẵn sàng quay Cơ hội");
+  stopSpin();
+  els.spinReelTrack.textContent = "Nhấn Quay";
+  state.spinSession = null;
   notify("error", message || "Thao tác thất bại.");
 });
 

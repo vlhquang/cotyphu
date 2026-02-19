@@ -7,11 +7,28 @@ const { Server } = require("socket.io");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, { serveClient: true });
 
 const PORT = process.env.PORT || 3000;
 const STATE_FILE = path.join(__dirname, "game-state.json");
 const STARTING_BALANCE = 0;
+
+const PUBLIC_DIR = path.join(__dirname, "public");
+
+app.get("/", (_req, res) => {
+  res.type("text/html; charset=utf-8");
+  res.sendFile(path.join(PUBLIC_DIR, "index.html"));
+});
+
+app.get("/app.js", (_req, res) => {
+  res.type("application/javascript; charset=utf-8");
+  res.sendFile(path.join(PUBLIC_DIR, "app.js"));
+});
+
+app.get("/style.css", (_req, res) => {
+  res.type("text/css; charset=utf-8");
+  res.sendFile(path.join(PUBLIC_DIR, "style.css"));
+});
 
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -49,6 +66,7 @@ function normalizeRoom(room) {
   if (!room.history) room.history = [];
   if (typeof room.started !== "boolean") room.started = false;
   if (!room.currentDraw) room.currentDraw = null;
+  if (!room.pendingDraw) room.pendingDraw = null;
 
   Object.values(room.players).forEach((player) => {
     if (!Array.isArray(player.properties)) player.properties = [];
@@ -216,6 +234,11 @@ app.get("/qr/:roomId", async (req, res) => {
   }
 });
 
+app.get(/^\/(?!socket\.io\/).*/, (_req, res) => {
+  res.type("text/html; charset=utf-8");
+  res.sendFile(path.join(PUBLIC_DIR, "index.html"));
+});
+
 io.on("connection", (socket) => {
   socket.on("clear_game_state", (payload, ack) => {
     const roomId = String(payload?.roomId || "").toUpperCase();
@@ -256,6 +279,7 @@ io.on("connection", (socket) => {
       bankSocketId: socket.id,
       started: false,
       currentDraw: null,
+      pendingDraw: null,
       players: {
         [playerId]: {
           id: playerId,
@@ -353,27 +377,34 @@ io.on("connection", (socket) => {
     emitRoomUpdate(payload.roomId);
   });
 
-  socket.on("request_transaction", (payload) => {
+  socket.on("request_transaction", (payload, ack) => {
     const { room, player } = ensureRoomAndPlayer(socket, payload);
-    if (!room || !player) return;
+    if (!room || !player) {
+      if (typeof ack === "function") ack({ ok: false, message: "Không tìm thấy phòng hoặc người chơi." });
+      return;
+    }
     if (player.isBank) {
       socket.emit("action_error", { message: "Ngân hàng không gửi lệnh giao dịch kiểu người chơi." });
+      if (typeof ack === "function") ack({ ok: false, message: "Ngân hàng không thể dùng chức năng này." });
       return;
     }
     if (!room.started) {
       socket.emit("action_error", { message: "Ván chưa bắt đầu." });
+      if (typeof ack === "function") ack({ ok: false, message: "Ván chưa bắt đầu." });
       return;
     }
 
     const amount = Number(payload.amount);
     if (!Number.isFinite(amount) || amount <= 0) {
       socket.emit("action_error", { message: "Số tiền phải lớn hơn 0." });
+      if (typeof ack === "function") ack({ ok: false, message: "Số tiền không hợp lệ." });
       return;
     }
 
     const toPlayer = payload.to ? room.players[payload.to] : null;
     if (payload.to && !toPlayer) {
       socket.emit("action_error", { message: "Người nhận giao dịch không hợp lệ." });
+      if (typeof ack === "function") ack({ ok: false, message: "Người nhận không hợp lệ." });
       return;
     }
     player.balance -= amount;
@@ -385,6 +416,7 @@ io.on("connection", (socket) => {
       message: `${player.name} đã gửi giao dịch ${payload.type || "FINE"}: ${fmtMoney(amount)}`
     });
     emitRoomUpdate(payload.roomId);
+    if (typeof ack === "function") ack({ ok: true });
   });
 
   socket.on("reward_player", (payload) => {
@@ -531,7 +563,7 @@ io.on("connection", (socket) => {
       return;
     }
 
-    room.currentDraw = {
+    room.pendingDraw = {
       deckType,
       card
     };
@@ -543,11 +575,30 @@ io.on("connection", (socket) => {
       note: `Quay ra: ${card.label}`
     });
 
-    io.to(payload.roomId).emit("card_drawn", {
+    socket.emit("card_drawn", {
       deckType,
       card,
       remainingCount: room.deckRemaining[deckType].length
     });
+    saveStateToFile();
+    emitRoomUpdate(payload.roomId);
+  });
+
+  socket.on("finalize_draw_result", (payload) => {
+    const { room, player } = ensureRoomAndPlayer(socket, payload);
+    if (!room || !player) return;
+    if (!isBank(room, player.id)) {
+      socket.emit("action_error", { message: "Chỉ Ngân hàng mới xác nhận kết quả quay." });
+      return;
+    }
+    if (!room.pendingDraw || !room.pendingDraw.card) {
+      socket.emit("action_error", { message: "Không có kết quả quay để xác nhận." });
+      return;
+    }
+
+    room.currentDraw = room.pendingDraw;
+    room.pendingDraw = null;
+    const { deckType, card } = room.currentDraw;
     io.to(payload.roomId).emit("notification", {
       type: "INFO",
       message: `Ngân hàng quay ${deckType === "FORTUNE" ? "Khí vận" : "Cơ hội"}: ${card.label} (${card.amount >= 0 ? "+" : ""}${fmtMoney(card.amount)})`
@@ -591,6 +642,7 @@ io.on("connection", (socket) => {
     });
 
     room.currentDraw = null;
+    room.pendingDraw = null;
     io.to(payload.roomId).emit("notification", {
       type: "SUCCESS",
       message: `Đã áp dụng kết quả cho ${validTargets.length} người chơi.`
@@ -614,6 +666,7 @@ io.on("connection", (socket) => {
     room.history = [];
     room.started = false;
     room.currentDraw = null;
+    room.pendingDraw = null;
     room.deckRemaining.FORTUNE = room.deckConfig.FORTUNE.map((item) => item.id);
     room.deckRemaining.CHANCE = room.deckConfig.CHANCE.map((item) => item.id);
 
